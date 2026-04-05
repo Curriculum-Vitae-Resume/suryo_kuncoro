@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suryo Kuncoro — GIS & Remote Sensing Specialist</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:    #060c13;
+  --bg2:   #0a1420;
+  --bg3:   #0f1c2c;
+  --bg4:   #142235;
+  --acc:   #00c8a0;
+  --acc2:  #1a8fff;
+  --acc3:  #e8a020;
+  --tx:    #eaf2ff;
+  --tx2:   #6e8db0;
+  --tx3:   #324a63;
+  --bd:    rgba(0,200,160,0.10);
+  --bd2:   rgba(0,200,160,0.28);
+  --rail:  88px;
+  --mono:  'Space Mono',monospace;
+  --sans:  'DM Sans',sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--sans);background:var(--bg);color:var(--tx);}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--tx3);border-radius:2px;}
+
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,200,160,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,200,160,.022) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 55% at 65% 40%,rgba(26,143,255,.05) 0%,transparent 60%),
+    radial-gradient(ellipse 35% 40% at 15% 75%,rgba(0,200,160,.04) 0%,transparent 55%);
+}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scan{from{top:0}to{top:100vh}}
+@keyframes spinRing{from{stroke-dashoffset:0}to{stroke-dashoffset:-251}}
+@keyframes glowPulse{
+  0%,100%{opacity:.5;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.15)}
+}
+@keyframes dotPop{from{transform:scale(0) translateY(4px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes lineSlide{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shimmer{
+  0%{background-position:-200% 0}
+  100%{background-position:200% 0}
+}
+
+/* ── Layout ── */
+#app{position:fixed;inset:0;z-index:1;display:grid;grid-template-columns:var(--rail) 1fr;}
+
+/* ═══════════════════════════════════════
+   RAIL — new design
+═══════════════════════════════════════ */
+#rail{
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;
+  /* Layered background: dark base + subtle side light */
+  background:linear-gradient(180deg, #0c1a28 0%, #081218 100%);
+  border-right:1px solid var(--bd);
+  overflow:hidden;
+}
+
+/* Vertical glow strip at right edge */
+#rail::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,
+    transparent 0%,
+    rgba(0,200,160,.2) 30%,
+    rgba(0,200,160,.4) 50%,
+    rgba(0,200,160,.2) 70%,
+    transparent 100%
+  );
+  pointer-events:none;
+}
+
+/* Diagonal scan lines texture */
+#rail::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(0,200,160,.012) 4px,
+    rgba(0,200,160,.012) 5px
+  );
+}
+
+/* ── Logo mark ── */
+.r-logo{
+  height:88px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;
+  flex-shrink:0;position:relative;z-index:1;
+  border-bottom:1px solid var(--bd);
+}
+/* Rotating arc around logo */
+.r-logo-svg{position:relative;width:46px;height:46px;}
+.r-logo-svg svg{position:absolute;inset:0;width:100%;height:100%;}
+.r-logo-arc{
+  fill:none;stroke:var(--acc);stroke-width:1.2;
+  stroke-dasharray:30 100;
+  stroke-linecap:round;
+  animation:spinRing 4s linear infinite;
+  transform-origin:center;
+  transform-box:fill-box;
+}
+.r-logo-arc2{
+  fill:none;stroke:rgba(26,143,255,.5);stroke-width:.8;
+  stroke-dasharray:15 120;
+  stroke-linecap:round;
+  animation:spinRing 6s linear infinite reverse;
+  transform-origin:center;
+  transform-box:fill-box;
+}
+.r-logo-text{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  color:var(--acc);letter-spacing:-.02em;
+}
+.r-logo-sub{
+  font-family:var(--mono);font-size:7px;color:var(--tx3);
+  letter-spacing:.15em;text-transform:uppercase;
+}
+/* Pulse dot */
+.r-pulse{
+  position:absolute;bottom:10px;right:10px;
+  width:5px;height:5px;border-radius:50%;background:var(--acc);
+  animation:glowPulse 2.4s ease-in-out infinite;
+}
+
+/* ── Tab container ── */
+.r-tabs{
+  flex:1;display:flex;flex-direction:column;
+  padding:10px 0;gap:0;position:relative;z-index:1;
+}
+
+/* Vertical progress track behind tabs */
+.r-track{
+  position:absolute;left:50%;top:10px;bottom:10px;
+  width:1px;transform:translateX(-50%);
+  background:rgba(0,200,160,.06);pointer-events:none;
+}
+.r-track-fill{
+  position:absolute;top:0;left:0;right:0;
+  background:linear-gradient(180deg,var(--acc),var(--acc2));
+  transition:height .4s cubic-bezier(.4,0,.2,1);
+  height:0%;opacity:.3;
+}
+
+/* ── Tab button ── */
+.rtab{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:0;cursor:pointer;
+  border:none;background:none;
+  position:relative;min-height:0;
+  padding:10px 6px 8px;
+  transition:background .2s;
+}
+.rtab:hover{background:rgba(0,200,160,.04);}
+.rtab.active{background:rgba(0,200,160,.07);}
+
+/* Side accent bar (right edge) */
+.rtab::after{
+  content:'';position:absolute;right:0;top:20%;bottom:20%;
+  width:2px;border-radius:2px 0 0 2px;
+  background:linear-gradient(180deg,var(--acc2),var(--acc));
+  transform:scaleY(0) translateX(2px);transform-origin:center;
+  transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .2s;
+  opacity:0;
+}
+.rtab.active::after{transform:scaleY(1) translateX(0);opacity:1;}
+.rtab:hover::after{transform:scaleY(.4) translateX(0);opacity:.4;}
+
+/* Separator between tabs */
+.rtab+.rtab::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;
+  height:1px;background:var(--bd);
+}
+
+/* ── Icon container — the main visual element ── */
+.rtab-icon{
+  position:relative;width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:5px;
+}
+
+/* Hexagonal clip container */
+.rtab-hex-bg{
+  position:absolute;inset:0;
+  background:rgba(255,255,255,.02);
+  clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+  border:none;
+  transition:background .2s;
+}
+.rtab:hover .rtab-hex-bg{background:rgba(0,200,160,.06);}
+.rtab.active .rtab-hex-bg{
+  background:rgba(0,200,160,.12);
+  clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+}
+
+/* Hexagonal border via SVG overlay */
+.rtab-hex-svg{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;overflow:visible;
+}
+.rtab-hex-path{
+  fill:none;stroke:var(--tx3);stroke-width:.8;
+  opacity:.2;transition:all .22s;
+  clip-path:none;
+}
+.rtab:hover .rtab-hex-path{stroke:var(--acc);opacity:.4;}
+.rtab.active .rtab-hex-path{
+  stroke:var(--acc);opacity:.9;stroke-width:1;
+}
+
+/* Glow behind active icon */
+.rtab-glow{
+  position:absolute;inset:-4px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,200,160,.15) 0%,transparent 70%);
+  opacity:0;transition:opacity .3s;
+}
+.rtab.active .rtab-glow{opacity:1;}
+.rtab:hover .rtab-glow{opacity:.4;}
+
+/* Icon emoji / svg */
+.rtab-ico{
+  font-size:16px;line-height:1;
+  position:relative;z-index:1;
+  opacity:.25;transition:opacity .2s,transform .2s;
+  filter:saturate(0);
+}
+.rtab:hover .rtab-ico{opacity:.65;filter:saturate(.6);}
+.rtab.active .rtab-ico{opacity:1;filter:saturate(1);transform:scale(1.05);}
+
+/* ── Number tag ── */
+.rtab-num{
+  font-family:var(--mono);font-size:7.5px;color:var(--tx3);
+  letter-spacing:.08em;line-height:1;margin-bottom:6px;
+  transition:color .2s;
+}
+.rtab.active .rtab-num{color:rgba(0,200,160,.55);}
+
+/* ── Label ── */
+.rtab-lbl{
+  font-family:var(--mono);font-size:6.5px;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--tx3);line-height:1;text-align:center;
+  transition:color .2s;
+}
+.rtab.active .rtab-lbl{color:var(--acc);}
+.rtab:hover .rtab-lbl{color:var(--tx2);}
+
+/* ── Active indicator — small dot row ── */
+.rtab-dots{
+  display:flex;gap:3px;margin-top:5px;
+  height:4px;align-items:center;
+}
+.rtab-dot{
+  width:3px;height:3px;border-radius:50%;
+  background:var(--tx3);opacity:.2;
+  transition:all .25s;
+}
+.rtab.active .rtab-dot:nth-child(1){background:var(--acc);opacity:1;width:8px;border-radius:4px;}
+.rtab.active .rtab-dot:nth-child(2){background:var(--acc);opacity:.5;}
+.rtab.active .rtab-dot:nth-child(3){background:var(--acc);opacity:.25;}
+.rtab:hover .rtab-dot:nth-child(1){opacity:.4;background:var(--acc);}
+
+/* ── Footer ── */
+.r-footer{
+  flex-shrink:0;border-top:1px solid var(--bd);
+  padding:14px 0;display:flex;flex-direction:column;
+  align-items:center;gap:6px;position:relative;z-index:1;
+}
+.r-footer-coord{
+  font-family:var(--mono);font-size:6.5px;color:var(--tx3);
+  letter-spacing:.06em;text-align:center;line-height:1.8;
+}
+.r-footer-coord em{color:rgba(0,200,160,.4);font-style:normal;}
+
+/* ══════════════════════════════
+   CONTENT AREA
+══════════════════════════════ */
+#content{overflow:hidden;position:relative;}
+
+.pane{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;opacity:0;}
+.pane.active{display:block;animation:fadeUp .35s cubic-bezier(.4,0,.2,1) both;opacity:1;}
+
+/* Scanline */
+.scanline{
+  position:fixed;left:var(--rail);right:0;height:1px;z-index:5;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--acc),transparent);
+  animation:scan 6s linear infinite;opacity:.1;
+}
+
+/* ══════════════════════════════
+   PANEL CONTENT STYLES
+══════════════════════════════ */
+.panel-wrap{max-width:960px;margin:0 auto;padding:52px 56px 72px;}
+
+.panel-hdr{
+  display:flex;align-items:flex-end;gap:20px;
+  margin-bottom:48px;padding-bottom:24px;
+  border-bottom:1px solid var(--bd);
+  animation:fadeUp .4s .06s both;
+}
+.panel-hdr-num{font-family:var(--mono);font-size:11px;color:var(--tx3);letter-spacing:.1em;margin-bottom:4px;}
+.panel-hdr-title{font-size:clamp(26px,3.5vw,40px);font-weight:300;letter-spacing:-.025em;color:var(--tx);line-height:1;}
+.panel-hdr-title span{color:var(--acc);font-weight:600;}
+.panel-hdr-sub{font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.08em;margin-bottom:8px;line-height:1.8;}
+.panel-hdr-right{margin-left:auto;text-align:right;}
+
+.sec-lbl{
+  font-family:var(--mono);font-size:9px;color:var(--acc);
+  letter-spacing:.18em;text-transform:uppercase;
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:18px;margin-top:36px;
+}
+.sec-lbl:first-child{margin-top:0;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--bd);}
+
+/* ── Profile ── */
+#pane-profile .inner{display:grid;grid-template-columns:200px 1fr;gap:48px;align-items:start;}
+
+.photo-frame{position:relative;width:200px;height:200px;flex-shrink:0;animation:fadeIn .6s .2s both;}
+.photo-frame::before{
+  content:'';position:absolute;inset:-6px;
+  border:1px solid var(--acc);
+  clip-path:polygon(14px 0%,100% 0%,100% calc(100% - 14px),calc(100% - 14px) 100%,0% 100%,0% 14px);
+}
+.photo-frame::after{content:'';position:absolute;top:-10px;left:-10px;width:13px;height:13px;background:var(--acc);}
+.photo-clip{
+  width:100%;height:100%;background:var(--bg3);
+  clip-path:polygon(14px 0%,100% 0%,100% calc(100% - 14px),calc(100% - 14px) 100%,0% 100%,0% 14px);
+  overflow:hidden;
+}
+.photo-placeholder{
+  width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;border:1.5px dashed var(--tx3);transition:all .2s;
+}
+.photo-placeholder:hover{background:rgba(0,200,160,.05);border-color:var(--acc);}
+.photo-placeholder svg{opacity:.22;}
+.photo-placeholder span{font-family:var(--mono);font-size:8px;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;}
+#ph-img{width:100%;height:100%;object-fit:cover;object-position:top;display:none;}
+
+.profile-name-big{font-size:clamp(28px,3.8vw,46px);font-weight:300;letter-spacing:-.025em;line-height:.95;margin-bottom:10px;}
+.profile-name-big strong{display:block;color:var(--acc);font-weight:700;}
+.profile-role{font-family:var(--mono);font-size:10px;color:var(--acc2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px;}
+.profile-bio{font-size:14px;color:var(--tx2);line-height:1.85;font-weight:300;}
+.profile-bio p+p{margin-top:12px;}
+.profile-bio strong{color:var(--acc);font-weight:500;}
+
+.kw-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:20px;}
+.kw{
+  font-family:var(--mono);font-size:8px;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 10px;background:rgba(0,200,160,.07);
+  border:1px solid rgba(0,200,160,.18);color:var(--acc);
+}
+
+.stats-row{display:flex;gap:0;border:1px solid var(--bd);}
+.stat-item{flex:1;padding:16px 10px;border-right:1px solid var(--bd);text-align:center;}
+.stat-item:last-child{border-right:none;}
+.stat-num{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--acc);line-height:1;}
+.stat-lbl{font-size:9px;color:var(--tx3);letter-spacing:.07em;text-transform:uppercase;margin-top:4px;}
+
+.profile-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px;}
+.pm-item{background:var(--bg3);border:1px solid var(--bd);padding:11px 14px;transition:border-color .2s;}
+.pm-item:hover{border-color:var(--bd2);}
+.pm-lbl{font-family:var(--mono);font-size:8px;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px;}
+.pm-val{font-size:12px;color:var(--tx);font-weight:500;}
+.pm-val.acc{color:var(--acc);}
+.pm-val.sm{font-size:10px;}
+
+.lang-item{margin-bottom:14px;}
+.lang-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.lang-name{font-size:13px;font-weight:500;}
+.lang-lvl{font-family:var(--mono);font-size:9px;color:var(--tx3);}
+.lbar{height:2px;background:var(--bg4);border-radius:1px;overflow:hidden;}
+.lbar-f{height:100%;border-radius:1px;background:linear-gradient(90deg,var(--acc),var(--acc2));}
+
+/* ── Education ── */
+.edu-card{background:var(--bg2);border:1px solid var(--bd);padding:24px 28px;margin-bottom:14px;position:relative;overflow:hidden;transition:border-color .2s;}
+.edu-card:hover{border-color:var(--bd2);}
+.edu-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc2));}
+.edu-year{font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:.08em;margin-bottom:6px;}
+.edu-school{font-size:18px;font-weight:600;margin-bottom:4px;}
+.edu-deg{font-size:13px;color:var(--tx2);line-height:1.55;margin-bottom:14px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;}
+.gtag{font-family:var(--mono);font-size:8px;letter-spacing:.06em;padding:2px 8px;background:rgba(0,200,160,.07);border:1px solid rgba(0,200,160,.18);color:var(--acc);text-transform:uppercase;}
+
+/* ── Experience ── */
+.exp-card{background:var(--bg2);border:1px solid var(--bd);padding:28px 32px;margin-bottom:2px;position:relative;overflow:hidden;transition:border-color .2s;}
+.exp-card:hover{border-color:var(--bd2);}
+.exp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--acc);}
+.exp-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:6px;flex-wrap:wrap;}
+.exp-role{font-size:16px;font-weight:600;}
+.exp-period{font-family:var(--mono);font-size:9px;color:var(--acc);letter-spacing:.07em;padding-top:3px;white-space:nowrap;}
+.exp-org{font-size:12px;color:var(--acc2);margin-bottom:14px;}
+.exp-ul{list-style:none;}
+.exp-ul li{font-size:13px;color:var(--tx2);line-height:1.7;padding-left:16px;position:relative;margin-bottom:4px;}
+.exp-ul li::before{content:'▸';position:absolute;left:0;color:var(--acc);font-size:8px;top:4px;}
+.btag-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;}
+.btag{font-family:var(--mono);font-size:8px;letter-spacing:.06em;padding:2px 8px;background:rgba(26,143,255,.08);border:1px solid rgba(26,143,255,.2);color:var(--acc2);text-transform:uppercase;}
+
+/* ── Skills ── */
+.skills-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.skills-col-title{font-family:var(--mono);font-size:9px;color:var(--acc);letter-spacing:.16em;text-transform:uppercase;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--bd);}
+.sk-item{margin-bottom:16px;}
+.sk-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.sk-name{font-family:var(--mono);font-size:11px;color:var(--tx);}
+.sk-pct{font-family:var(--mono);font-size:10px;color:var(--acc);}
+.sk-bar{height:2px;background:var(--bg4);border-radius:1px;overflow:hidden;margin-bottom:3px;}
+.sk-fill{height:100%;border-radius:1px;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.sk-cat{font-size:10px;color:var(--tx3);letter-spacing:.04em;}
+
+/* ── Training — 1 column list ── */
+.tr-list{display:flex;flex-direction:column;gap:12px;}
+.tr-item{
+  display:grid;
+  grid-template-columns:56px 1fr auto;
+  align-items:center;gap:0;
+  background:var(--bg2);border:1px solid var(--bd);
+  overflow:hidden;
+  transition:border-color .22s;
+  position:relative;
+}
+.tr-item:hover{border-color:var(--bd2);}
+.tr-item::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--acc),var(--acc2));
+  opacity:0;transition:opacity .22s;
+}
+.tr-item:hover::before{opacity:1;}
+
+/* Left icon cell */
+.tr-ico-cell{
+  width:56px;align-self:stretch;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,200,160,.04);
+  border-right:1px solid var(--bd);
+  flex-shrink:0;font-size:20px;
+}
+
+/* Middle text cell */
+.tr-body{padding:18px 20px;min-width:0;}
+.tr-num{font-family:var(--mono);font-size:8px;color:var(--tx3);letter-spacing:.1em;margin-bottom:4px;}
+.tr-title{font-size:13px;font-weight:500;color:var(--tx);margin-bottom:4px;line-height:1.4;}
+.tr-desc{font-size:11px;color:var(--tx2);line-height:1.6;}
+
+/* Right cert cell */
+.tr-cert-cell{
+  padding:0 16px;align-self:stretch;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  border-left:1px solid var(--bd);flex-shrink:0;width:90px;
+}
+.tr-cert-thumb{
+  width:56px;height:42px;
+  background:var(--bg3);border:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;overflow:hidden;position:relative;
+  transition:border-color .2s;border-radius:2px;
+}
+.tr-cert-thumb:hover{border-color:var(--acc);}
+.tr-cert-thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;}
+.tr-cert-thumb.has-file img{display:block;}
+.tr-cert-thumb .cert-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  width:100%;height:100%;
+}
+.tr-cert-thumb.has-file .cert-empty{display:none;}
+.cert-empty svg{opacity:.25;}
+.cert-empty span{font-family:var(--mono);font-size:6px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;text-align:center;}
+.tr-cert-lbl{font-family:var(--mono);font-size:7px;color:var(--tx3);letter-spacing:.08em;text-transform:uppercase;text-align:center;}
+.tr-cert-btn{
+  font-family:var(--mono);font-size:7px;color:var(--acc);
+  letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(0,200,160,.06);border:1px solid rgba(0,200,160,.2);
+  padding:3px 8px;cursor:pointer;transition:background .2s;white-space:nowrap;
+}
+.tr-cert-btn:hover{background:rgba(0,200,160,.12);}
+
+/* ── Lightbox / Viewer ── */
+#cert-viewer{
+  display:none;position:fixed;inset:0;z-index:1000;
+  background:rgba(4,8,14,.92);
+  align-items:center;justify-content:center;
+}
+#cert-viewer.open{display:flex;}
+.cv-inner{
+  position:relative;
+  max-width:88vw;max-height:88vh;
+  display:flex;flex-direction:column;
+  background:var(--bg2);border:1px solid var(--bd2);
+}
+.cv-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;border-bottom:1px solid var(--bd);flex-shrink:0;
+}
+.cv-topbar-title{font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:.1em;}
+.cv-close{
+  background:none;border:none;cursor:pointer;
+  font-family:var(--mono);font-size:12px;color:var(--tx2);
+  padding:4px 8px;transition:color .2s;
+}
+.cv-close:hover{color:var(--tx);}
+.cv-body{
+  flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;
+  padding:16px;min-height:200px;min-width:300px;
+}
+.cv-body img{
+  max-width:100%;max-height:calc(88vh - 100px);
+  object-fit:contain;display:block;
+}
+.cv-body iframe{
+  width:min(780px,80vw);height:calc(88vh - 100px);
+  border:none;display:block;
+}
+
+/* ── Responsive ── */
+@media(max-width:860px){
+  .panel-wrap{padding:36px 28px 56px;}
+  #pane-profile .inner{grid-template-columns:1fr;gap:28px;}
+  .photo-frame{width:140px;height:140px;margin:0 auto;}
+  .skills-layout{grid-template-columns:1fr;}
+  .tr-grid{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  :root{--rail:64px;}
+  .panel-wrap{padding:28px 18px 48px;}
+}
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<div id="app">
+
+  <!-- ═══════════ RAIL ═══════════ -->
+  <div id="rail">
+
+    <!-- Logo -->
+    <div class="r-logo">
+      <div class="r-logo-svg">
+        <!-- Rotating arcs -->
+        <svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="23" cy="23" r="20" fill="none" stroke="rgba(0,200,160,.08)" stroke-width="1"/>
+          <circle cx="23" cy="23" r="20" fill="none" class="r-logo-arc" stroke-dasharray="30 100" stroke-linecap="round"/>
+          <circle cx="23" cy="23" r="20" fill="none" class="r-logo-arc2" stroke-dasharray="15 120" stroke-linecap="round"/>
+          <!-- Inner hex -->
+          <polygon points="23,7 37,15 37,31 23,39 9,31 9,15" fill="rgba(0,200,160,.04)" stroke="rgba(0,200,160,.2)" stroke-width=".8"/>
+        </svg>
+        <div class="r-logo-text">SK</div>
+      </div>
+      <div class="r-logo-sub">GIS</div>
+      <div class="r-pulse"></div>
+    </div>
+
+    <!-- Track (decorative vertical line) -->
+    <div class="r-track" id="rTrack">
+      <div class="r-track-fill" id="rTrackFill"></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="r-tabs">
+
+      <!-- 00 Profile -->
+      <button class="rtab active" data-tab="profile" data-idx="0" onclick="switchTab(this)">
+        <span class="rtab-num">00</span>
+        <div class="rtab-icon">
+          <div class="rtab-hex-bg"></div>
+          <svg class="rtab-hex-svg" viewBox="0 0 38 38">
+            <polygon points="19,3 35,12 35,26 19,35 3,26 3,12" class="rtab-hex-path"/>
+          </svg>
+          <div class="rtab-glow"></div>
+          <span class="rtab-ico">◉</span>
+        </div>
+        <span class="rtab-lbl">Profile</span>
+        <div class="rtab-dots">
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+        </div>
+      </button>
+
+      <!-- 01 Education -->
+      <button class="rtab" data-tab="education" data-idx="1" onclick="switchTab(this)">
+        <span class="rtab-num">01</span>
+        <div class="rtab-icon">
+          <div class="rtab-hex-bg"></div>
+          <svg class="rtab-hex-svg" viewBox="0 0 38 38">
+            <polygon points="19,3 35,12 35,26 19,35 3,26 3,12" class="rtab-hex-path"/>
+          </svg>
+          <div class="rtab-glow"></div>
+          <span class="rtab-ico">🎓</span>
+        </div>
+        <span class="rtab-lbl">Education</span>
+        <div class="rtab-dots">
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+        </div>
+      </button>
+
+      <!-- 02 Experience -->
+      <button class="rtab" data-tab="experience" data-idx="2" onclick="switchTab(this)">
+        <span class="rtab-num">02</span>
+        <div class="rtab-icon">
+          <div class="rtab-hex-bg"></div>
+          <svg class="rtab-hex-svg" viewBox="0 0 38 38">
+            <polygon points="19,3 35,12 35,26 19,35 3,26 3,12" class="rtab-hex-path"/>
+          </svg>
+          <div class="rtab-glow"></div>
+          <span class="rtab-ico">💼</span>
+        </div>
+        <span class="rtab-lbl">Experience</span>
+        <div class="rtab-dots">
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+        </div>
+      </button>
+
+      <!-- 03 Skills -->
+      <button class="rtab" data-tab="skills" data-idx="3" onclick="switchTab(this)">
+        <span class="rtab-num">03</span>
+        <div class="rtab-icon">
+          <div class="rtab-hex-bg"></div>
+          <svg class="rtab-hex-svg" viewBox="0 0 38 38">
+            <polygon points="19,3 35,12 35,26 19,35 3,26 3,12" class="rtab-hex-path"/>
+          </svg>
+          <div class="rtab-glow"></div>
+          <span class="rtab-ico">⚡</span>
+        </div>
+        <span class="rtab-lbl">Skills</span>
+        <div class="rtab-dots">
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+        </div>
+      </button>
+
+      <!-- 04 Training -->
+      <button class="rtab" data-tab="training" data-idx="4" onclick="switchTab(this)">
+        <span class="rtab-num">04</span>
+        <div class="rtab-icon">
+          <div class="rtab-hex-bg"></div>
+          <svg class="rtab-hex-svg" viewBox="0 0 38 38">
+            <polygon points="19,3 35,12 35,26 19,35 3,26 3,12" class="rtab-hex-path"/>
+          </svg>
+          <div class="rtab-glow"></div>
+          <span class="rtab-ico">🏆</span>
+        </div>
+        <span class="rtab-lbl">Training</span>
+        <div class="rtab-dots">
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+          <div class="rtab-dot"></div>
+        </div>
+      </button>
+
+    </div><!-- /.r-tabs -->
+
+    <!-- Footer -->
+    <div class="r-footer">
+      <div class="r-footer-coord">
+        <em>LAT</em> 6.59°S<br>
+        <em>LON</em> 106.8°E
+      </div>
+    </div>
+
+  </div><!-- /#rail -->
+
+
+  <!-- ═══════════ CONTENT ═══════════ -->
+  <div id="content">
+
+    <!-- ── 00 PROFILE ── -->
+    <div class="pane active" id="pane-profile">
+      <div class="panel-wrap">
+
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-hdr-num">00 / Profile</div>
+            <div class="panel-hdr-title">Suryo <span>Kuncoro</span></div>
+          </div>
+          <div class="panel-hdr-right">
+            <div class="panel-hdr-sub">Bogor, Indonesia<br>-6.5971°S · 106.8060°E</div>
+          </div>
+        </div>
+
+        <div class="inner">
+          <div>
+            <div class="photo-frame">
+              <div class="photo-clip">
+                <div class="photo-placeholder" id="ph-placeholder" onclick="document.getElementById('ph-input').click()">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6e8db0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                  </svg>
+                  <span>Upload Photo</span>
+                </div>
+                <img id="ph-img" alt="Suryo Kuncoro">
+              </div>
+            </div>
+            <input type="file" id="ph-input" accept="image/*" onchange="loadPhoto(event)" style="display:none">
+            <div class="stats-row" style="margin-top:20px;">
+              <div class="stat-item"><div class="stat-num">9+</div><div class="stat-lbl">Years</div></div>
+              <div class="stat-item"><div class="stat-num">3</div><div class="stat-lbl">Orgs</div></div>
+              <div class="stat-item"><div class="stat-num">6+</div><div class="stat-lbl">Projects</div></div>
+            </div>
+          </div>
+
+          <div style="animation:fadeUp .5s .15s both">
+            <div class="profile-name-big">Suryo<strong>Kuncoro</strong></div>
+            <div class="profile-role">GIS & Remote Sensing Specialist</div>
+            <div class="profile-bio">
+              <p>A dedicated and detail-oriented <strong>GIS & Remote Sensing Specialist</strong> with over <strong>9 years of experience</strong> across all stages of remote sensing — from field data acquisition to geospatial analysis and visualization.</p>
+              <p>Graduate of <strong>Gadjah Mada University</strong> with a degree in Cartography and Remote Sensing, with deep understanding of Geographic Information Science and Regional Development.</p>
+            </div>
+            <div class="kw-row">
+              <span class="kw">ArcGIS Pro</span><span class="kw">QGIS</span><span class="kw">SNAP</span>
+              <span class="kw">Global Mapper</span><span class="kw">Landsat</span><span class="kw">Sentinel</span>
+              <span class="kw">LiDAR</span><span class="kw">SAR</span><span class="kw">InSAR</span><span class="kw">Deep Learning</span>
+            </div>
+            <div class="profile-meta" style="margin-top:20px;">
+              <div class="pm-item"><div class="pm-lbl">// Phone</div><div class="pm-val">+62 881 123 8387</div></div>
+              <div class="pm-item"><div class="pm-lbl">// Email</div><div class="pm-val sm"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="402b352e232f322f333532392f003921282f2f6e232f2d">[email&#160;protected]</a></div></div>
+              <div class="pm-item"><div class="pm-lbl">// Location</div><div class="pm-val">Bogor, Indonesia</div></div>
+              <div class="pm-item"><div class="pm-lbl">// Status</div><div class="pm-val acc">Open to Opportunities</div></div>
+            </div>
+            <div class="sec-lbl" style="margin-top:28px;">Languages</div>
+            <div class="lang-item">
+              <div class="lang-row"><span class="lang-name">Bahasa Indonesia</span><span class="lang-lvl">Fluent — Native</span></div>
+              <div class="lbar"><div class="lbar-f" style="width:100%"></div></div>
+            </div>
+            <div class="lang-item">
+              <div class="lang-row"><span class="lang-name">English</span><span class="lang-lvl">Intermediate</span></div>
+              <div class="lbar"><div class="lbar-f" style="width:62%"></div></div>
+            </div>
+            <div class="sec-lbl">Hobbies</div>
+            <div style="font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:8px;">🏃 Sports & Athletics</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── 01 EDUCATION ── -->
+    <div class="pane" id="pane-education">
+      <div class="panel-wrap">
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-hdr-num">01 / Education</div>
+            <div class="panel-hdr-title">Academic <span>Background</span></div>
+          </div>
+          <div class="panel-hdr-right">
+            <div class="panel-hdr-sub">Gadjah Mada University<br>2008 — 2014</div>
+          </div>
+        </div>
+        <div class="sec-lbl" style="margin-top:0">Formal Education</div>
+        <div class="edu-card">
+          <div class="edu-year">2008 — 2014</div>
+          <div class="edu-school">Gadjah Mada University</div>
+          <div class="edu-deg">Bachelor of Geography · Yogyakarta, Indonesia<br>Specialization in Cartography and Remote Sensing, Geographic Information Science and Regional Development</div>
+          <div class="tag-row">
+            <span class="gtag">Cartography</span><span class="gtag">Remote Sensing</span>
+            <span class="gtag">GIS</span><span class="gtag">Regional Development</span>
+            <span class="gtag">Geodesy</span><span class="gtag">Spatial Analysis</span>
+          </div>
+        </div>
+        <div class="sec-lbl">Languages</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div>
+            <div class="lang-item">
+              <div class="lang-row"><span class="lang-name">Bahasa Indonesia</span><span class="lang-lvl">Fluent — Native</span></div>
+              <div class="lbar"><div class="lbar-f" style="width:100%"></div></div>
+            </div>
+            <div class="lang-item">
+              <div class="lang-row"><span class="lang-name">English</span><span class="lang-lvl">Intermediate</span></div>
+              <div class="lbar"><div class="lbar-f" style="width:62%"></div></div>
+            </div>
+          </div>
+          <div style="background:var(--bg2);border:1px solid var(--bd);padding:20px 24px;">
+            <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;">// Hobbies</div>
+            <div style="font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:8px;">🏃 Sports & Athletics</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 02 EXPERIENCE ── -->
+    <div class="pane" id="pane-experience">
+      <div class="panel-wrap">
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-hdr-num">02 / Experience</div>
+            <div class="panel-hdr-title">Work <span>History</span></div>
+          </div>
+          <div class="panel-hdr-right">
+            <div class="panel-hdr-sub">3 Positions<br>9+ Years Total</div>
+          </div>
+        </div>
+        <div class="sec-lbl" style="margin-top:0">Career Timeline</div>
+        <div class="exp-card">
+          <div class="exp-header">
+            <div class="exp-role">Aerial Photography & Image Processing Officer</div>
+            <div class="exp-period">Mar 2018 — Present</div>
+          </div>
+          <div class="exp-org">PT SMART Tbk</div>
+          <ul class="exp-ul">
+            <li>Update Calculation of Oil Palm Tree and Empty Area Potential for Planting</li>
+            <li>Field Workflows with Interactive Maps on Mobile Devices</li>
+            <li>Multi Temporal Landuse Change in Carbon Project Analysis</li>
+          </ul>
+          <div class="btag-row">
+            <span class="btag">Aerial Survey</span><span class="btag">Land Use Change</span>
+            <span class="btag">Carbon Project</span><span class="btag">Mobile GIS</span>
+          </div>
+        </div>
+        <div class="exp-card">
+          <div class="exp-header">
+            <div class="exp-role">Mapping Technical Staff</div>
+            <div class="exp-period">May 2015 — Mar 2018</div>
+          </div>
+          <div class="exp-org">Irrigation Research & Development Center — Ministry of Public Works & Public Housing</div>
+          <ul class="exp-ul">
+            <li>Development of A Reconstruction Model for Areas Affected by Eruption — Kelud Volcano</li>
+            <li>Optimization of Irrigation Area Development in the Kelud Volcano Area</li>
+            <li>Alternative Irrigation Land Zoning in Mount Sinabung</li>
+            <li>Study of Irrigation Networks in Supporting Food Security</li>
+            <li>Mapping of Potential Zoning and Land Use Change of Indonesian Irrigation Land</li>
+          </ul>
+          <div class="btag-row">
+            <span class="btag">Disaster GIS</span><span class="btag">Irrigation Mapping</span>
+            <span class="btag">Land Zoning</span><span class="btag">Food Security</span>
+          </div>
+        </div>
+        <div class="exp-card">
+          <div class="exp-header">
+            <div class="exp-role">Surveyor</div>
+            <div class="exp-period">Jun — Jul 2013</div>
+          </div>
+          <div class="exp-org">Ministry of Public Works & Public Housing</div>
+          <ul class="exp-ul">
+            <li>Measurement of the southern crossroads in Banten and West Java Province, Indonesia</li>
+          </ul>
+          <div class="btag-row">
+            <span class="btag">Field Survey</span><span class="btag">Road Measurement</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 03 SKILLS ── -->
+    <div class="pane" id="pane-skills">
+      <div class="panel-wrap">
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-hdr-num">03 / Skills</div>
+            <div class="panel-hdr-title">Technical <span>Expertise</span></div>
+          </div>
+          <div class="panel-hdr-right">
+            <div class="panel-hdr-sub">GIS · Remote Sensing<br>SAR · LiDAR · Deep Learning</div>
+          </div>
+        </div>
+        <div class="skills-layout">
+          <div>
+            <div class="skills-col-title">GIS Software</div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">ArcGIS Pro</span><span class="sk-pct">92%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="92"></div></div><div class="sk-cat">ESRI Platform</div></div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">QGIS</span><span class="sk-pct">90%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="90"></div></div><div class="sk-cat">Open Source GIS</div></div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">SNAP (ESA Toolbox)</span><span class="sk-pct">85%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="85"></div></div><div class="sk-cat">SAR Processing</div></div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">Global Mapper</span><span class="sk-pct">80%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="80"></div></div><div class="sk-cat">Geospatial Viewer</div></div>
+            <div class="skills-col-title" style="margin-top:28px;">Data Sources</div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">Aerial Photography</span><span class="sk-pct">90%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="90"></div></div><div class="sk-cat">UAV / Aircraft</div></div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">Landsat Imagery</span><span class="sk-pct">88%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="88"></div></div><div class="sk-cat">NASA / USGS</div></div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">Sentinel-1 / 2</span><span class="sk-pct">86%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="86"></div></div><div class="sk-cat">ESA Copernicus</div></div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">LiDAR Data</span><span class="sk-pct">82%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="82"></div></div><div class="sk-cat">Point Cloud</div></div>
+          </div>
+          <div>
+            <div class="skills-col-title">Methods & Analysis</div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">Land Use Change Detection</span><span class="sk-pct">88%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="88"></div></div><div class="sk-cat">Multi-temporal Analysis</div></div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">Land Subsidence Analysis</span><span class="sk-pct">85%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="85"></div></div><div class="sk-cat">InSAR / DEM</div></div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">Forest Biomass (SAR)</span><span class="sk-pct">82%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="82"></div></div><div class="sk-cat">SAR Backscatter</div></div>
+            <div class="sk-item"><div class="sk-top"><span class="sk-name">Deep Learning (GIS)</span><span class="sk-pct">75%</span></div><div class="sk-bar"><div class="sk-fill" data-pct="75"></div></div><div class="sk-cat">ArcGIS Pro / ESRI</div></div>
+            <div class="skills-col-title" style="margin-top:28px;">Core Competencies</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="gtag">Spatial Mapping</span><span class="gtag">Image Processing</span>
+              <span class="gtag">SAR Analysis</span><span class="gtag">Disaster Mapping</span>
+              <span class="gtag">Field Survey</span><span class="gtag">Carbon Analysis</span>
+              <span class="gtag">Irrigation GIS</span><span class="gtag">Orthoimage</span>
+              <span class="gtag">DEM / DSM / DTM</span><span class="gtag">InSAR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 04 TRAINING ── -->
+    <div class="pane" id="pane-training">
+      <div class="panel-wrap">
+        <div class="panel-hdr">
+          <div>
+            <div class="panel-hdr-num">04 / Training</div>
+            <div class="panel-hdr-title">Certifications & <span>Training</span></div>
+          </div>
+          <div class="panel-hdr-right">
+            <div class="panel-hdr-sub">4 Programs<br>GIS · SAR · LiDAR · AI</div>
+          </div>
+        </div>
+
+        <div class="sec-lbl" style="margin-top:0">Professional Development</div>
+
+        <div class="tr-list" id="tr-list">
+
+          <!-- Item 1 -->
+          <div class="tr-item">
+            <div class="tr-ico-cell">📡</div>
+            <div class="tr-body">
+              <div class="tr-num">01</div>
+              <div class="tr-title">Deformation, Land Subsidence & Forest Biomass</div>
+              <div class="tr-desc">Analysis using SNAP and QGIS — SAR interferometry and forest carbon biomass estimation.</div>
+            </div>
+            <div class="tr-cert-cell">
+              <div class="tr-cert-thumb" id="thumb-0" onclick="viewCert(0)">
+                <div class="cert-empty">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6e8db0" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg>
+                  <span>Add cert</span>
+                </div>
+                <img id="prev-0" alt="">
+              </div>
+              <button class="tr-cert-btn" onclick="document.getElementById('cert-0').click()">Upload</button>
+              <input type="file" id="cert-0" accept="image/*,application/pdf" style="display:none" onchange="handleCert(0,this)">
+              <div class="tr-cert-lbl">Certificate</div>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="tr-item">
+            <div class="tr-ico-cell">🧠</div>
+            <div class="tr-body">
+              <div class="tr-num">02</div>
+              <div class="tr-title">Deep Learning in ArcGIS Pro — ESRI</div>
+              <div class="tr-desc">Official ESRI training: object classification and automated geospatial feature detection from imagery.</div>
+            </div>
+            <div class="tr-cert-cell">
+              <div class="tr-cert-thumb" id="thumb-1" onclick="viewCert(1)">
+                <div class="cert-empty">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6e8db0" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg>
+                  <span>Add cert</span>
+                </div>
+                <img id="prev-1" alt="">
+              </div>
+              <button class="tr-cert-btn" onclick="document.getElementById('cert-1').click()">Upload</button>
+              <input type="file" id="cert-1" accept="image/*,application/pdf" style="display:none" onchange="handleCert(1,this)">
+              <div class="tr-cert-lbl">Certificate</div>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="tr-item">
+            <div class="tr-ico-cell">🛰️</div>
+            <div class="tr-body">
+              <div class="tr-num">03</div>
+              <div class="tr-title">SAR Data Processing Methodology</div>
+              <div class="tr-desc">Techniques for land subsidence and vegetation analysis — DInSAR and time-series analysis.</div>
+            </div>
+            <div class="tr-cert-cell">
+              <div class="tr-cert-thumb" id="thumb-2" onclick="viewCert(2)">
+                <div class="cert-empty">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6e8db0" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg>
+                  <span>Add cert</span>
+                </div>
+                <img id="prev-2" alt="">
+              </div>
+              <button class="tr-cert-btn" onclick="document.getElementById('cert-2').click()">Upload</button>
+              <input type="file" id="cert-2" accept="image/*,application/pdf" style="display:none" onchange="handleCert(2,this)">
+              <div class="tr-cert-lbl">Certificate</div>
+            </div>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="tr-item">
+            <div class="tr-ico-cell">✈️</div>
+            <div class="tr-body">
+              <div class="tr-num">04</div>
+              <div class="tr-title">LiDAR Data & Aerial Photography</div>
+              <div class="tr-desc">Point cloud processing, DSM/DTM generation, and high-precision orthoimage production.</div>
+            </div>
+            <div class="tr-cert-cell">
+              <div class="tr-cert-thumb" id="thumb-3" onclick="viewCert(3)">
+                <div class="cert-empty">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6e8db0" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg>
+                  <span>Add cert</span>
+                </div>
+                <img id="prev-3" alt="">
+              </div>
+              <button class="tr-cert-btn" onclick="document.getElementById('cert-3').click()">Upload</button>
+              <input type="file" id="cert-3" accept="image/*,application/pdf" style="display:none" onchange="handleCert(3,this)">
+              <div class="tr-cert-lbl">Certificate</div>
+            </div>
+          </div>
+
+        </div><!-- /.tr-list -->
+
+        <div style="margin-top:48px;padding-top:24px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);line-height:2;">
+            <span style="color:var(--acc2)">LAT</span> -6.5971°S &nbsp;·&nbsp;
+            <span style="color:var(--acc2)">LON</span> 106.8060°E &nbsp;·&nbsp;
+            <span style="color:var(--acc2)">WGS84 / UTM 48S</span>
+          </div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--tx3);">Suryo Kuncoro · GIS & Remote Sensing Specialist · 2025</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /#content -->
+</div><!-- /#app -->
+
+<!-- ── Certificate Viewer / Lightbox ── -->
+<div id="cert-viewer" onclick="closeCertViewer(event)">
+  <div class="cv-inner" onclick="event.stopPropagation()">
+    <div class="cv-topbar">
+      <span class="cv-topbar-title" id="cv-title">// Certificate</span>
+      <button class="cv-close" onclick="_closeViewer()">✕ Close</button>
+    </div>
+    <div class="cv-body" id="cv-body"></div>
+  </div>
+</div>
+
+<script>
+const TOTAL = 5;
+
+/* ── Tab switching ── */
+function switchTab(btn) {
+  const id  = btn.dataset.tab;
+  const idx = parseInt(btn.dataset.idx);
+
+  document.querySelectorAll('.rtab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.querySelectorAll('.pane').forEach(p => {
+    p.classList.remove('active');
+    p.style.animation = 'none';
+    void p.offsetWidth;
+    p.style.animation = '';
+  });
+  const pane = document.getElementById('pane-' + id);
+  pane.classList.add('active');
+  pane.scrollTop = 0;
+
+  const fill = document.getElementById('rTrackFill');
+  if (fill) fill.style.height = ((idx + 0.5) / TOTAL * 100) + '%';
+
+  const hdr = pane.querySelector('.panel-hdr');
+  if (hdr) { hdr.style.animation='none'; void hdr.offsetWidth; hdr.style.animation=''; }
+
+  if (id === 'skills') setTimeout(animateBars, 80);
+}
+
+/* ── Skill bars ── */
+function animateBars() {
+  document.querySelectorAll('#pane-skills .sk-fill').forEach((el, i) => {
+    el.style.width = '0';
+    setTimeout(() => { el.style.width = el.dataset.pct + '%'; }, i * 55);
+  });
+}
+
+/* ── Profile photo ── */
+function loadPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = document.getElementById('ph-img');
+  img.src = URL.createObjectURL(file);
+  img.style.display = 'block';
+  document.getElementById('ph-placeholder').style.display = 'none';
+}
+
+/* ── Certificate store ── */
+const certData = {};
+const TR_TITLES = [
+  'Deformation, Land Subsidence & Forest Biomass',
+  'Deep Learning in ArcGIS Pro — ESRI',
+  'SAR Data Processing Methodology',
+  'LiDAR Data & Aerial Photography',
+];
+
+/* ── Handle certificate upload ── */
+function handleCert(idx, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const url  = URL.createObjectURL(file);
+  const type = file.type.startsWith('image/') ? 'image' : 'pdf';
+  certData[idx] = { name: file.name, type, url };
+
+  const thumb = document.getElementById('thumb-' + idx);
+  const prev  = document.getElementById('prev-' + idx);
+
+  if (type === 'image') {
+    prev.src = url;
+    prev.style.display = 'block';
+    thumb.querySelector('.cert-empty').style.display = 'none';
+  } else {
+    prev.style.display = 'none';
+    thumb.querySelector('.cert-empty').innerHTML =
+      `<svg width="20" height="24" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="18" height="22" rx="3" fill="rgba(0,200,160,0.12)" stroke="var(--acc)" stroke-width="1.2"/>
+        <text x="10" y="15" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--acc)" font-weight="700">PDF</text>
+      </svg>
+      <span style="color:var(--acc);font-size:6px;">Ready</span>`;
+  }
+  thumb.classList.add('has-file');
+}
+
+/* ── View certificate lightbox ── */
+function viewCert(idx) {
+  if (!certData[idx]) return;
+  const cert   = certData[idx];
+  const viewer = document.getElementById('cert-viewer');
+  const body   = document.getElementById('cv-body');
+  document.getElementById('cv-title').textContent = '// ' + TR_TITLES[idx];
+  body.innerHTML = '';
+
+  if (cert.type === 'image') {
+    const img = document.createElement('img');
+    img.src = cert.url; img.alt = cert.name;
+    body.appendChild(img);
+  } else {
+    const iframe = document.createElement('iframe');
+    iframe.src = cert.url; iframe.title = cert.name;
+    body.appendChild(iframe);
+  }
+  viewer.classList.add('open');
+}
+
+function closeCertViewer(e) {
+  // If called from backdrop click, only close when clicking the backdrop itself
+  if (e && e.target !== document.getElementById('cert-viewer')) return;
+  _closeViewer();
+}
+function _closeViewer() {
+  document.getElementById('cert-viewer').classList.remove('open');
+  document.getElementById('cv-body').innerHTML = '';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') _closeViewer();
+});
+
+/* ── Init ── */
+document.addEventListener('DOMContentLoaded', () => {
+  const fill = document.getElementById('rTrackFill');
+  if (fill) fill.style.height = '10%';
+
+  const obs = new MutationObserver(() => {
+    if (document.getElementById('pane-skills').classList.contains('active')) animateBars();
+  });
+  obs.observe(document.getElementById('pane-skills'), { attributes: true, attributeFilter: ['class'] });
+});
+</script>
+</body>
+</html>
